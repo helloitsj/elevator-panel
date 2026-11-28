@@ -20,7 +20,7 @@ A pretend-play elevator control panel for iPad. It is one static page with no ba
 ## Change the floors
 Edit `CONFIG.floors` near the top of the `<script>` in `index.html`. List floors bottom to top:
 ```js
-floors: ['B1', 'L', '2', '3', ... , 'PH'],
+
 ```
 The lobby (`lobby: 'L'`) gets the full-width button. All other floors fill the 5-column grid, with the highest row at the top. To change spoken names, edit `CONFIG.spoken`. Speeds are `floorMs`, `doorMs` and `holdMs`.
 

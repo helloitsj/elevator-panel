@@ -97,6 +97,7 @@
     letter-spacing: -.02em; font-variant-numeric: tabular-nums;
     text-shadow: 0 0 24px rgba(120,185,255,.45);
   }
+  .floor.long { font-size: min(9.5vh, 15vw); }
   .floor.from-below { animation: fromBelow .35s ease-out; }
   .floor.from-above { animation: fromAbove .35s ease-out; }
   @keyframes fromBelow { from { transform: translateY(45%); opacity: 0; } to { transform: none; opacity: 1; } }
@@ -160,6 +161,7 @@
     transition: border-color .2s, box-shadow .2s, background .15s, transform .08s;
     touch-action: manipulation;
   }
+  .key.long { font-size: calc(var(--key) * .27); }
   .key.pressed { background: linear-gradient(180deg, rgba(120,170,235,.45), rgba(40,75,130,.45)); transform: scale(.97); }
   .key.selected {
     border-color: var(--white); color: #fff;
@@ -311,7 +313,7 @@
    Example with a basement: ['B2','B1','L','2','3', ...]
    ========================================================= */
 const CONFIG = {
-  floors: ['L', '2','3','4','5','6','7','8','9','10','11','12','13','14','15','16','17','18','19','20','21'],
+  floors: ['L', '2','4','6','10','11','13','55','70','71','72','93','113','114','132','133M','136','169','178','179','181'],
   lobby: 'L',
   columns: 5,
   spoken: { L: 'Lobby', B1: 'Basement one', B2: 'Basement two', P: 'Parking', R: 'Roof', PH: 'Penthouse' },
@@ -408,7 +410,9 @@ function speak(text, delay = 0) {
     speechSynthesis.speak(u);
   }, delay);
 }
-const sayFloor = label => CONFIG.spoken[label] || (/^\d+$/.test(label) ? 'Floor ' + label : label);
+const sayFloor = label => CONFIG.spoken[label]
+  || (/^\d+$/.test(label) ? 'Floor ' + label
+  : /^\d+M$/.test(label) ? 'Floor ' + label.slice(0, -1) + ' Mezzanine' : label);
 
 /* ---------------- Elevator state machine ---------------- */
 const F = CONFIG.floors;
@@ -536,6 +540,7 @@ function animateFloor(goingUp) {
 }
 function render() {
   floorEl.textContent = F[pos];
+  floorEl.classList.toggle('long', F[pos].length >= 4);
   lcd.dataset.dir = stopped ? 'none' : dir > 0 ? 'up' : dir < 0 ? 'down' : 'none';
   lcd.dataset.moving = String(state === 'moving' && !stopped);
   lcd.dataset.door = state === 'opening' || state === 'open' || state === 'closing' ? state : 'closed';
@@ -558,7 +563,7 @@ function render() {
 /* ---------------- Build the panel ---------------- */
 function makeBtn(i, isLobby) {
   const b = document.createElement('button');
-  b.className = 'key' + (isLobby ? ' lobby' : '');
+  b.className = 'key' + (isLobby ? ' lobby' : '') + (F[i].length >= 4 ? ' long' : '');
   b.setAttribute('aria-label', sayFloor(F[i]));
   b.innerHTML = isLobby ? `<span>${F[i]}</span><span class="word">LOBBY</span>` : F[i];
   bindPress(b, () => pressFloor(i));
