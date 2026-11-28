@@ -73,14 +73,14 @@
 
   /* ---------- LCD display ---------- */
   .lcd-bezel {
-    flex: 0 0 auto; height: 23vh;
+    flex: 1 1 auto; min-height: 0;
     padding: 10px; border-radius: 18px;
     background: linear-gradient(180deg, #2c2f33, #101215);
     box-shadow: 0 0 0 2px #73787d, 0 0 0 4px #e3e5e7, 0 8px 18px rgba(0,0,0,.35);
   }
   .lcd {
     position: relative; height: 100%; border-radius: 10px; overflow: hidden;
-    display: grid; grid-template-columns: 1fr 1.7fr 1fr; grid-template-rows: 1fr auto;
+    display: flex; flex-direction: column;
     background: radial-gradient(ellipse at 50% -10%, #17304f 0%, #0a1322 45%, #04070c 100%);
     color: #eef5ff;
   }
@@ -88,11 +88,12 @@
     content: ""; position: absolute; inset: 0; pointer-events: none;
     background: linear-gradient(165deg, rgba(255,255,255,.10) 0%, rgba(255,255,255,0) 38%);
   }
+  .readout { flex: 0 0 auto; height: 21vh; display: grid; grid-template-columns: 1fr 1.7fr 1fr; grid-template-rows: auto 1fr; border-bottom: 1px solid rgba(160,190,230,.18); }
   .cell { display: flex; align-items: center; justify-content: center; min-width: 0; }
 
   .floor-wrap { overflow: hidden; position: relative; height: 100%; }
   .floor {
-    font-size: min(14vh, 22vw); font-weight: 200; line-height: 1;
+    font-size: min(12vh, 20vw); font-weight: 200; line-height: 1;
     letter-spacing: -.02em; font-variant-numeric: tabular-nums;
     text-shadow: 0 0 24px rgba(120,185,255,.45);
   }
@@ -122,10 +123,10 @@
   @keyframes blink { 50% { opacity: .2; } }
 
   .status {
-    grid-column: 1 / -1;
+    grid-column: 1 / -1; grid-row: 1;
     display: flex; justify-content: space-between; align-items: center;
     padding: 1.1vh 2.2vw;
-    border-top: 1px solid rgba(160,190,230,.18);
+    border-bottom: 1px solid rgba(160,190,230,.10);
     font-size: min(2.1vh, 3.2vw); letter-spacing: .22em; font-weight: 500;
     color: #a9c2e4;
   }
@@ -139,15 +140,42 @@
   .lcd[data-stopped="true"] .msg { animation: blink 1s steps(1) infinite; }
   .lcd[data-stopped="true"] .arrow { opacity: .1; filter: none; }
 
-  /* ---------- Keys area ---------- */
-  .keys { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: 2.4vh; }
+  /* ---------- Touch keys (on the screen) ---------- */
+  .keys { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: 1.8vh; padding: 2vh 2.5vw 2.4vh; }
   .grid {
     flex: 1 1 auto; min-height: 0;
     display: grid; grid-template-columns: repeat(var(--cols, 5), 1fr);
     grid-auto-rows: 1fr;
   }
   .slot { display: flex; align-items: center; justify-content: center; min-height: 0; }
+  .key {
+    position: relative; flex: 0 0 auto;
+    width: var(--key); height: var(--key); border-radius: calc(var(--key) * .2);
+    padding: 0; margin: 0; cursor: pointer;
+    font: inherit; font-size: calc(var(--key) * .34); font-weight: 300; color: #e8f1ff;
+    font-variant-numeric: tabular-nums;
+    background: linear-gradient(180deg, rgba(70,110,165,.26), rgba(25,45,80,.26));
+    border: calc(var(--key) * .035) solid rgba(150,185,230,.30);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.10), inset 0 0 18px rgba(80,140,220,.08);
+    transition: border-color .2s, box-shadow .2s, background .15s, transform .08s;
+    touch-action: manipulation;
+  }
+  .key.pressed { background: linear-gradient(180deg, rgba(120,170,235,.45), rgba(40,75,130,.45)); transform: scale(.97); }
+  .key.selected {
+    border-color: var(--white); color: #fff;
+    box-shadow: 0 0 16px 2px rgba(255,255,255,.55), inset 0 0 14px rgba(255,255,255,.22);
+    text-shadow: 0 0 10px rgba(255,255,255,.8);
+  }
+  .key.current {
+    border-color: var(--blue);
+    background: linear-gradient(180deg, rgba(62,166,255,.30), rgba(20,60,120,.30));
+    box-shadow: 0 0 18px 3px rgba(62,166,255,.7), inset 0 0 16px rgba(62,166,255,.3);
+  }
+  .lobby-row { flex: 0 0 auto; display: flex; padding: 0 calc((100% / var(--cols, 5) - var(--key)) / 2); }
+  .key.lobby { width: 100%; height: calc(var(--key) * .72); display: flex; align-items: center; justify-content: center; gap: .5em; }
+  .key.lobby .word { font-size: .42em; letter-spacing: .35em; font-weight: 500; opacity: .85; }
 
+  /* ---------- Mechanical buttons ---------- */
   .btn {
     position: relative; flex: 0 0 auto;
     width: var(--btn); height: var(--btn); border-radius: 50%;
@@ -173,20 +201,7 @@
     pointer-events: none;
   }
   .btn.pressed { transform: scale(.95); }
-  .btn.selected::before { border-color: var(--white); box-shadow: 0 0 14px 3px rgba(255,255,255,.9), inset 0 0 8px rgba(255,255,255,.7); }
-  .btn.selected { color: #23272b; text-shadow: 0 0 10px #fff, 0 0 2px #fff; }
-  .btn.current::before { border-color: var(--blue); box-shadow: 0 0 16px 4px rgba(62,166,255,.85), inset 0 0 8px rgba(62,166,255,.6); }
-
-  .lobby-row { flex: 0 0 auto; display: flex; justify-content: center; padding: calc(var(--btn) * .16) calc(var(--btn) * .2); }
-  .btn.lobby {
-    width: 100%; height: calc(var(--btn) * .82); border-radius: 999px;
-    display: flex; align-items: center; justify-content: center; gap: .5em;
-  }
-  .btn.lobby::before { inset: calc(var(--btn) * -.12); }
-  .btn.lobby > span:first-child { font-size: 1.15em; }
-  .btn.lobby .word { font-size: .42em; letter-spacing: .35em; font-weight: 600; opacity: .8; }
-
-  .extras { flex: 0 0 auto; display: grid; grid-template-columns: repeat(5, 1fr); }
+  .extras { flex: 0 0 auto; padding-top: .6vh; display: grid; grid-template-columns: repeat(5, 1fr); }
   .extra-slot { display: flex; flex-direction: column; align-items: center; gap: calc(var(--btn) * .2); }
   .btn.small { --b: calc(var(--btn) * .8); width: var(--b); height: var(--b); display: flex; align-items: center; justify-content: center; }
   .btn.small::before { inset: calc(var(--btn) * -.11); border-width: calc(var(--btn) * .04); }
@@ -213,6 +228,7 @@
 
     <div class="lcd-bezel">
       <div class="lcd" id="lcd" data-dir="none" data-door="closed" data-moving="false" data-stopped="false">
+       <div class="readout" id="readout">
         <div class="cell">
           <div class="arrow">
             <svg viewBox="0 0 100 100"><g class="chev"><path d="M22 52 L50 24 L78 52"/><path d="M22 80 L50 52 L78 80"/></g></svg>
@@ -237,13 +253,15 @@
           <span class="msg" id="msg">WELCOME</span>
           <span class="right"><span class="mute-icon">MUTED</span><span id="clock"></span></span>
         </div>
+       </div>
+        <div class="keys" id="keys">
+          <div class="grid" id="grid"></div>
+          <div class="lobby-row" id="lobbyRow"></div>
+        </div>
       </div>
     </div>
 
-    <div class="keys" id="keys">
-      <div class="grid" id="grid"></div>
-      <div class="lobby-row" id="lobbyRow"></div>
-      <div class="extras">
+      <div class="extras" id="extras">
         <div class="extra-slot">
           <button class="btn small icon-dark" id="btnOpen" aria-label="Door open">
             <svg viewBox="0 0 100 100"><path d="M4 50 L30 28 V72 Z"/><path d="M96 50 L70 28 V72 Z"/><rect x="44" y="18" width="5" height="64"/><rect x="51" y="18" width="5" height="64"/></svg>
@@ -275,7 +293,6 @@
           <span class="label">STOP</span>
         </div>
       </div>
-    </div>
   </div>
 </div>
 
@@ -534,7 +551,7 @@ function render() {
 /* ---------------- Build the panel ---------------- */
 function makeBtn(i, isLobby) {
   const b = document.createElement('button');
-  b.className = 'btn' + (isLobby ? ' lobby' : '');
+  b.className = 'key' + (isLobby ? ' lobby' : '');
   b.setAttribute('aria-label', sayFloor(F[i]));
   b.innerHTML = isLobby ? `<span>${F[i]}</span><span class="word">LOBBY</span>` : F[i];
   bindPress(b, () => pressFloor(i));
@@ -576,13 +593,17 @@ bindPress($('btnStop'), stopBtn);
 
 /* Size buttons to fit the screen without scrolling */
 function layout() {
-  const keys = $('keys');
-  const W = keys.clientWidth, H = keys.clientHeight;
-  // height budget: rows of grid + lobby (~1.15 btn) + extras (~1.25 btn incl. label) + gaps
-  const byW = (W / CONFIG.columns) * 0.64;
-  const byH = H / (rows * 1.42 + 1.15 + 1.3);
-  const size = Math.max(44, Math.floor(Math.min(byW, byH)));
-  document.documentElement.style.setProperty('--btn', size + 'px');
+  const root = document.documentElement.style;
+  // mechanical buttons: sized from screen width/height
+  const plateW = document.querySelector('.plate').clientWidth;
+  root.setProperty('--btn', Math.floor(Math.min(plateW / 5 * 0.62, innerHeight * 0.09)) + 'px');
+  // touch keys: fit grid rows + lobby inside the screen
+  const keys = $('keys'), cs = getComputedStyle(keys);
+  const W = keys.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+  const H = keys.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+  const byW = (W / CONFIG.columns) * 0.8;
+  const byH = H / (rows * 1.22 + 0.95);
+  root.setProperty('--key', Math.max(44, Math.floor(Math.min(byW, byH))) + 'px');
 }
 window.addEventListener('resize', layout);
 window.addEventListener('orientationchange', () => setTimeout(layout, 300));
@@ -599,7 +620,7 @@ function unlock() {
 
 /* Grown-up mute: press and hold the screen for 2 seconds */
 let holdTimer = null;
-lcd.addEventListener('pointerdown', () => {
+$('readout').addEventListener('pointerdown', () => {
   holdTimer = setTimeout(() => {
     muted = !muted;
     document.body.classList.toggle('muted', muted);
@@ -607,7 +628,7 @@ lcd.addEventListener('pointerdown', () => {
     if (muted && hasSpeech) speechSynthesis.cancel();
   }, 2000);
 });
-['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => lcd.addEventListener(ev, () => clearTimeout(holdTimer)));
+['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => $('readout').addEventListener(ev, () => clearTimeout(holdTimer)));
 
 /* Block pinch / double-tap zoom and the long-press menu */
 document.addEventListener('gesturestart', e => e.preventDefault());

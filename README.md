@@ -10,7 +10,8 @@ A pretend-play elevator control panel for iPad. It is one static page with no ba
 
 ## How it plays
 - **Floor buttons**: queue several floors. The car stops at each one in travel order, like a real elevator.
-- **White ring** = selected floor. **Blue ring** = the floor the car is on or passing.
+- Floor keys are touch keys on the screen; only Open/Close/Alarm/Phone/Stop are mechanical.
+- **White border** = selected floor. **Blue border** = the floor the car is on or passing.
 - **Display**: floor number, up/down arrow, door animation, and a status line ("Going up", "Doors opening"…).
 - **Open / Close**: hold the doors open or close them early.
 - **Alarm**: rings a bell. **Phone**: rings, then a helper voice answers. **Stop**: emergency stop; press again to resume.
