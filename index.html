@@ -175,7 +175,7 @@
   }
   .lobby-row { flex: 0 0 auto; display: flex; padding: 0 calc((100% / var(--cols, 5) - var(--key)) / 2); }
   .key.lobby { width: 100%; height: calc(var(--key) * .72); display: flex; align-items: center; justify-content: center; gap: .5em; }
-  .key.lobby .word { font-size: .42em; letter-spacing: .35em; font-weight: 500; opacity: .85; }
+  .key.lobby .word { font-size: .9em; letter-spacing: .3em; font-weight: 300; margin-right: -.3em; }
 
   /* ---------- Mechanical buttons ---------- */
   .btn {
@@ -565,7 +565,7 @@ function makeBtn(i, isLobby) {
   const b = document.createElement('button');
   b.className = 'key' + (isLobby ? ' lobby' : '') + (F[i].length >= 4 ? ' long' : '');
   b.setAttribute('aria-label', sayFloor(F[i]));
-  b.innerHTML = isLobby ? `<span>${F[i]}</span><span class="word">LOBBY</span>` : F[i];
+  b.innerHTML = isLobby ? `<span class="word">LOBBY</span>` : F[i];
   bindPress(b, () => pressFloor(i));
   buttons[i] = b;
   return b;
