@@ -71,7 +71,7 @@
   .screw.tl { top: 12px; left: 12px; } .screw.tr { top: 12px; right: 12px; }
   .screw.bl { bottom: 12px; left: 12px; } .screw.br { bottom: 12px; right: 12px; }
 
-  /* ---------- LCD display ---------- */
+  /* ---------- Screen ---------- */
   .lcd-bezel {
     flex: 1 1 auto; min-height: 0;
     padding: 10px; border-radius: 18px;
@@ -81,68 +81,75 @@
   .lcd {
     position: relative; height: 100%; border-radius: 10px; overflow: hidden;
     display: flex; flex-direction: column;
-    background: radial-gradient(ellipse at 50% -10%, #17304f 0%, #0a1322 45%, #04070c 100%);
+    background: radial-gradient(ellipse at 70% -10%, #17304f 0%, #0a1322 45%, #04070c 100%);
     color: #eef5ff;
   }
-  .lcd::after { /* glass glare */
-    content: ""; position: absolute; inset: 0; pointer-events: none;
-    background: linear-gradient(165deg, rgba(255,255,255,.10) 0%, rgba(255,255,255,0) 38%);
-  }
-  .readout { flex: 0 0 auto; height: 21vh; display: grid; grid-template-columns: 1fr 1.7fr 1fr; grid-template-rows: auto 1fr; border-bottom: 1px solid rgba(160,190,230,.18); }
-  .cell { display: flex; align-items: center; justify-content: center; min-width: 0; }
-
-  .floor-wrap { overflow: hidden; position: relative; height: 100%; }
-  .floor {
-    font-size: min(12vh, 20vw); font-weight: 200; line-height: 1;
-    letter-spacing: -.02em; font-variant-numeric: tabular-nums;
-    text-shadow: 0 0 24px rgba(120,185,255,.45);
-  }
-  .floor.long { font-size: min(9.5vh, 15vw); }
-  .floor.from-below { animation: fromBelow .35s ease-out; }
-  .floor.from-above { animation: fromAbove .35s ease-out; }
-  @keyframes fromBelow { from { transform: translateY(45%); opacity: 0; } to { transform: none; opacity: 1; } }
-  @keyframes fromAbove { from { transform: translateY(-45%); opacity: 0; } to { transform: none; opacity: 1; } }
-
-  .arrow { width: 52%; max-width: 120px; aspect-ratio: 1; position: relative; overflow: hidden; opacity: .15; transition: opacity .3s; }
-  .arrow svg { width: 100%; height: 100%; display: block; }
-  .arrow path { fill: none; stroke: #eef5ff; stroke-width: 9; stroke-linecap: round; stroke-linejoin: round; }
-  .lcd[data-dir="up"] .arrow, .lcd[data-dir="down"] .arrow { opacity: 1; filter: drop-shadow(0 0 8px rgba(120,185,255,.7)); }
-  .lcd[data-dir="down"] .arrow svg { transform: rotate(180deg); }
-  .lcd[data-moving="true"] .arrow .chev { animation: scroll 0.9s linear infinite; }
-  @keyframes scroll { from { transform: translateY(18%); opacity: .2; } 50% { opacity: 1; } to { transform: translateY(-18%); opacity: .2; } }
-
-  .doors { width: 56%; max-width: 130px; aspect-ratio: 1; opacity: .5; transition: opacity .3s; }
-  .doors svg { width: 100%; height: 100%; display: block; overflow: visible; }
-  .doors .frame-r { fill: none; stroke: #9fb6d6; stroke-width: 4; }
-  .doors .leaf { fill: #cfe2ff; transition: transform var(--door-ms) ease-in-out; }
-  .doors .hint { fill: #eef5ff; opacity: 0; transition: opacity .2s; }
-  .lcd[data-door="opening"] .doors, .lcd[data-door="open"] .doors, .lcd[data-door="closing"] .doors { opacity: 1; filter: drop-shadow(0 0 8px rgba(120,185,255,.6)); }
-  .lcd[data-door="opening"] .leaf.l, .lcd[data-door="open"] .leaf.l { transform: translateX(-30px); }
-  .lcd[data-door="opening"] .leaf.r, .lcd[data-door="open"] .leaf.r { transform: translateX(30px); }
-  .lcd[data-door="opening"] .hint.out { opacity: 1; animation: blink .5s steps(1) infinite; }
-  .lcd[data-door="closing"] .hint.in { opacity: 1; animation: blink .5s steps(1) infinite; }
+  .lcd::after { content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(160deg, rgba(255,255,255,.10) 0%, rgba(255,255,255,0) 35%); }
   @keyframes blink { 50% { opacity: .2; } }
 
-  .status {
-    grid-column: 1 / -1; grid-row: 1;
-    display: flex; justify-content: space-between; align-items: center;
-    padding: 1.1vh 2.2vw;
-    border-bottom: 1px solid rgba(160,190,230,.10);
-    font-size: min(2.1vh, 3.2vw); letter-spacing: .22em; font-weight: 500;
-    color: #a9c2e4;
+  /* ---------- Left: building display ---------- */
+  .disp {
+    position: relative; flex: 0 0 44%; min-width: 0;
+    display: flex; flex-direction: column;
+    background: linear-gradient(180deg, #0b2a63 0%, #1c5cb3 42%, #4f9de6 78%, #9fd0f6 100%);
+    border-right: 1px solid rgba(160,190,230,.25);
+    overflow: hidden;
   }
-  .status .msg { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .status .right { display: flex; gap: 1.6vw; align-items: center; font-variant-numeric: tabular-nums; }
-  .mute-icon { display: none; color: #ff9b8f; }
+  .cloud { position: absolute; border-radius: 50%; background: rgba(255,255,255,.55); filter: blur(10px); pointer-events: none; animation: drift 60s linear infinite; }
+  .cloud.c1 { width: 46%; height: 5%; top: 34%; left: -10%; }
+  .cloud.c2 { width: 36%; height: 4%; top: 56%; left: 60%; animation-duration: 80s; animation-delay: -30s; opacity: .8; }
+  .cloud.c3 { width: 54%; height: 6%; top: 74%; left: 20%; animation-duration: 95s; animation-delay: -50s; opacity: .7; }
+  @keyframes drift { from { transform: translateX(-60%); } to { transform: translateX(160%); } }
+
+  .body { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: row; }
+  .topbar {
+    position: relative; flex: 0 0 auto; display: flex; justify-content: center; align-items: center;
+    padding: 1.2vh 3vw; border-bottom: 1px solid rgba(160,190,230,.22);
+    font-size: min(1.6vh, 2.4vw); letter-spacing: .16em; font-weight: 600; color: #dcebff;
+    background: rgba(4,14,36,.6); font-variant-numeric: tabular-nums; white-space: pre;
+  }
+  .mute-icon { display: none; position: absolute; right: 3vw; color: #ff9b8f; }
   body.muted .mute-icon { display: inline; }
 
-  .lcd[data-stopped="true"] { background: radial-gradient(ellipse at 50% -10%, #4a1414 0%, #210707 50%, #0c0303 100%); }
-  .lcd[data-stopped="true"] .status { color: #ff8c80; }
-  .lcd[data-stopped="true"] .msg { animation: blink 1s steps(1) infinite; }
-  .lcd[data-stopped="true"] .arrow { opacity: .1; filter: none; }
+  .headline { position: relative; display: flex; align-items: center; gap: 2vw; padding: 1.6vh 3.2vw .6vh; }
+  .arrow { width: min(8vh, 13vw); aspect-ratio: 1; flex: 0 0 auto; opacity: .25; transition: opacity .3s; }
+  .arrow svg { width: 100%; height: 100%; display: block; }
+  .arrow path { fill: #ffffff; }
+  .lcd[data-dir="up"] .arrow, .lcd[data-dir="down"] .arrow { opacity: 1; filter: drop-shadow(0 0 8px rgba(255,255,255,.7)); }
+  .lcd[data-dir="down"] .arrow svg { transform: rotate(180deg); }
+  .lcd[data-moving="true"] .arrow .chev { animation: scroll .8s linear infinite; }
+  @keyframes scroll { from { transform: translateY(14%); opacity: .25; } 50% { opacity: 1; } to { transform: translateY(-14%); opacity: .25; } }
+  .floor {
+    font-size: min(9vh, 10vw); font-weight: 300; line-height: 1; letter-spacing: -.01em;
+    font-variant-numeric: tabular-nums; color: #fff;
+    text-shadow: 0 2px 14px rgba(0,30,80,.45);
+    white-space: nowrap;
+  }
+
+  .mid { position: relative; flex: 1 1 auto; min-height: 0; display: flex; }
+  .stats { flex: 0 0 46%; display: flex; flex-direction: column; justify-content: flex-start; gap: 2.4vh; padding: 2vh 0 0 3.2vw; z-index: 1; }
+  .stat .k { display: block; font-size: min(1.35vh, 2vw); letter-spacing: .2em; font-weight: 600; color: #cfe3ff; }
+  .stat .v { display: block; margin-top: .3vh; font-size: min(3.4vh, 5vw); font-weight: 400; color: #fff; font-variant-numeric: tabular-nums; text-shadow: 0 1px 8px rgba(0,30,80,.4); }
+  .stat .v small { font-size: .5em; font-weight: 500; margin-left: .25em; color: #dcebff; }
+  .doors { width: min(6vh, 9vw); aspect-ratio: 1; margin-top: .6vh; opacity: .55; transition: opacity .3s; }
+  .doors svg { width: 100%; height: 100%; display: block; overflow: visible; }
+  .doors .frame-r { fill: none; stroke: #fff; stroke-width: 5; }
+  .doors .leaf { fill: #ffffff; transition: transform var(--door-ms) ease-in-out; }
+  .lcd[data-door="opening"] .doors, .lcd[data-door="open"] .doors, .lcd[data-door="closing"] .doors { opacity: 1; filter: drop-shadow(0 0 6px rgba(255,255,255,.8)); }
+  .lcd[data-door="opening"] .leaf.l, .lcd[data-door="open"] .leaf.l { transform: translateX(-30px); }
+  .lcd[data-door="opening"] .leaf.r, .lcd[data-door="open"] .leaf.r { transform: translateX(30px); }
+
+  .tower { position: absolute; right: 0; top: 0; bottom: 0; width: 66%; }
+  .tower svg { width: 100%; height: 100%; display: block; }
+  .pulse { animation: pulse 1.2s ease-out infinite; transform-box: fill-box; transform-origin: center; }
+  @keyframes pulse { from { transform: scale(.6); opacity: .9; } to { transform: scale(2.4); opacity: 0; } }
+  .req-mark { fill: #fff; filter: drop-shadow(0 0 3px #fff); }
+
+  .lcd[data-stopped="true"] .disp::before { content: ""; position: absolute; inset: 0; background: rgba(200,20,20,.35); z-index: 2; pointer-events: none; animation: blink 1s steps(1) infinite; }
 
   /* ---------- Touch keys (on the screen) ---------- */
-  .keys { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: 1.8vh; padding: 2vh 2.5vw 2.4vh; }
+  .keys { flex: 1 1 auto; min-height: 0; min-width: 0; display: flex; flex-direction: column; gap: 1.8vh; padding: 2.6vh 2.2vw 2.6vh; }
   .grid {
     flex: 1 1 auto; min-height: 0;
     display: grid; grid-template-columns: repeat(var(--cols, 5), 1fr);
@@ -237,35 +244,63 @@
 
     <div class="lcd-bezel">
       <div class="lcd" id="lcd" data-dir="none" data-door="closed" data-moving="false" data-stopped="false">
-       <div class="readout" id="readout">
-        <div class="cell">
-          <div class="arrow">
-            <svg viewBox="0 0 100 100"><g class="chev"><path d="M22 52 L50 24 L78 52"/><path d="M22 80 L50 52 L78 80"/></g></svg>
+        <div class="topbar" id="topbar"><span id="clock"></span><span class="mute-icon">MUTED</span></div>
+        <div class="body">
+        <section class="disp" id="disp">
+          <div class="cloud c1"></div><div class="cloud c2"></div><div class="cloud c3"></div>
+          <div class="headline">
+            <div class="arrow"><svg viewBox="0 0 100 100"><g class="chev"><path d="M50 10 L88 48 H66 L50 32 L34 48 H12 Z"/><path d="M50 48 L88 86 H66 L50 70 L34 86 H12 Z"/></g></svg></div>
+            <div class="floor" id="floor">L</div>
           </div>
-        </div>
-        <div class="cell floor-wrap"><div class="floor" id="floor">L</div></div>
-        <div class="cell">
-          <div class="doors">
-            <svg viewBox="0 0 100 100">
-              <rect class="frame-r" x="14" y="14" width="72" height="80" rx="3"/>
-              <clipPath id="dclip"><rect x="16" y="16" width="68" height="76"/></clipPath>
-              <g clip-path="url(#dclip)">
-                <rect class="leaf l" x="17" y="17" width="32" height="74"/>
-                <rect class="leaf r" x="51" y="17" width="32" height="74"/>
-              </g>
-              <path class="hint out" d="M10 4 L0 10 L10 16 Z M90 4 L100 10 L90 16 Z"/>
-              <path class="hint in"  d="M38 4 L48 10 L38 16 Z M62 4 L52 10 L62 16 Z"/>
-            </svg>
+          <div class="mid">
+            <div class="stats">
+              <div class="stat"><span class="k">SPEED</span><span class="v"><span id="speed">0.0</span><small>m/s</small></span></div>
+              <div class="stat"><span class="k">HEIGHT</span><span class="v"><span id="height">0</span><small>m</small></span></div>
+              <div class="stat"><span class="k">DOORS</span>
+                <div class="doors"><svg viewBox="0 0 100 100">
+                  <rect class="frame-r" x="14" y="10" width="72" height="84" rx="3"/>
+                  <clipPath id="dclip"><rect x="17" y="13" width="66" height="78"/></clipPath>
+                  <g clip-path="url(#dclip)"><rect class="leaf l" x="18" y="14" width="31" height="76"/><rect class="leaf r" x="51" y="14" width="31" height="76"/></g>
+                </svg></div>
+              </div>
+            </div>
+            <div class="tower">
+              <svg viewBox="0 0 160 1000" preserveAspectRatio="xMidYMax meet" id="towerSvg">
+                <defs>
+                  <linearGradient id="glass" x1="0" x2="1">
+                    <stop offset="0" stop-color="#7fb2de"/><stop offset=".45" stop-color="#e8f5ff"/><stop offset=".6" stop-color="#cbe6fb"/><stop offset="1" stop-color="#6a9fcf"/>
+                  </linearGradient>
+                  <pattern id="floors" width="160" height="7" patternUnits="userSpaceOnUse"><rect width="160" height="1.3" fill="rgba(25,70,130,.28)"/></pattern>
+                  <clipPath id="tclip"><path id="towerPath" d=""/></clipPath>
+                  <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3"/></filter>
+                </defs>
+                <line x1="80" y1="40" x2="80" y2="150" stroke="#e8f5ff" stroke-width="2.2"/>
+                <use href="#towerPath" fill="url(#glass)"/>
+                <g clip-path="url(#tclip)">
+                  <rect x="0" y="0" width="160" height="1000" fill="url(#floors)"/>
+                  <rect x="79" y="0" width="2" height="1000" fill="rgba(25,70,130,.25)"/>
+                  <rect x="60" y="0" width="1" height="1000" fill="rgba(25,70,130,.18)"/><rect x="99" y="0" width="1" height="1000" fill="rgba(25,70,130,.18)"/>
+                </g>
+                <g id="bands"></g>
+                <rect x="22" y="905" width="116" height="50" rx="2" fill="#dbe9f5"/>
+                <rect x="22" y="918" width="116" height="16" fill="#3e6a99"/>
+                <rect x="0" y="955" width="160" height="45" fill="#2a4a6e"/>
+                <rect x="0" y="955" width="160" height="2" fill="#9fd0f6" opacity=".7"/>
+                <g id="reqMarks"></g>
+                <g id="car">
+                  <rect x="26" y="-1.5" width="108" height="3" fill="#ff3d7f" filter="url(#glow)"/>
+                  <rect x="30" y="-1" width="100" height="2" fill="#ff7aa8"/>
+                  <circle class="pulse" cx="80" cy="0" r="7" fill="none" stroke="#ff3d7f" stroke-width="2"/>
+                  <circle cx="80" cy="0" r="6.5" fill="#ff2f72" stroke="#fff" stroke-width="2"/>
+                </g>
+              </svg>
+            </div>
           </div>
-        </div>
-        <div class="status">
-          <span class="msg" id="msg">WELCOME</span>
-          <span class="right"><span class="mute-icon">MUTED</span><span id="clock"></span></span>
-        </div>
-       </div>
+        </section>
         <div class="keys" id="keys">
           <div class="grid" id="grid"></div>
           <div class="lobby-row" id="lobbyRow"></div>
+        </div>
         </div>
       </div>
     </div>
@@ -315,9 +350,12 @@
 const CONFIG = {
   floors: ['L', '2','4','6','10','11','13','55','70','71','72','93','113','114','132','133M','136','169','178','179','181'],
   lobby: 'L',
-  columns: 5,
+  columns: 4,
   spoken: { L: 'Lobby', B1: 'Basement one', B2: 'Basement two', P: 'Parking', R: 'Roof', PH: 'Penthouse' },
-  floorMs: 550,   // time to pass one floor (faster ride)
+  maxV: 30,            // floors per second at cruise (fast pretend ride)
+  accel: 12,           // floors per second²
+  metersPerFloor: 4.2, // for the HEIGHT readout
+  speedScale: 0.6,     // SPEED readout = floors/s × this (max ≈ 18 m/s, looks realistic)
   doorMs: 1000,   // doors opening / closing animation
   holdMs: 3500,   // how long doors stay open
 };
@@ -414,66 +452,87 @@ const sayFloor = label => CONFIG.spoken[label]
   || (/^\d+$/.test(label) ? 'Floor ' + label
   : /^\d+M$/.test(label) ? 'Floor ' + label.slice(0, -1) + ' Mezzanine' : label);
 
-/* ---------------- Elevator state machine ---------------- */
+/* ---------------- Floors → real levels ---------------- */
 const F = CONFIG.floors;
+const levelOf = l => l === CONFIG.lobby ? 1 : /^\d+M$/.test(l) ? parseInt(l, 10) + 0.5 : /^\d+$/.test(l) ? +l : 1;
+const LV = F.map(levelOf);
+const TOP = Math.max(...LV);
 const lobbyIndex = Math.max(0, F.indexOf(CONFIG.lobby));
-let pos = lobbyIndex, dir = 0, state = 'idle', stopped = false, pausedState = null, timer = null;
+const GROUND_Y = 950, TOP_Y = 165;               // tower drawing: lobby → top floor
+const yOf = lv => GROUND_Y - (lv - 1) / (TOP - 1) * (GROUND_Y - TOP_Y);
+function labelAt(lv) {
+  for (let i = 0; i < LV.length; i++) if (Math.abs(LV[i] - lv) < 0.06) return F[i];
+  const r = Math.round(lv);
+  return r <= 1 ? CONFIG.lobby : String(r);
+}
+
+/* ---------------- Elevator state machine ---------------- */
+let level = LV[lobbyIndex], v = 0, dir = 0, state = 'idle', stopped = false, pausedState = null, timer = null;
+let atIndex = lobbyIndex, passedIdx = null, passedAt = 0, raf = null, lastT = 0;
 const req = new Set();
 const buttons = [];
-
 const $ = id => document.getElementById(id);
-const lcd = $('lcd'), floorEl = $('floor'), msgEl = $('msg');
+const lcd = $('lcd'), floorEl = $('floor');
 document.documentElement.style.setProperty('--door-ms', CONFIG.doorMs + 'ms');
 
 function later(fn, ms) { clearTimeout(timer); timer = setTimeout(fn, ms); }
-const anyAbove = () => [...req].some(f => f > pos);
-const anyBelow = () => [...req].some(f => f < pos);
+const ahead = d => [...req].filter(f => d > 0 ? LV[f] > level + 1e-6 : LV[f] < level - 1e-6);
 
 function pressFloor(i) {
   if (stopped) { req.add(i); render(); return; }
-  if (i === pos && state !== 'moving') {
+  if (i === atIndex && state !== 'moving') {
     if (state === 'idle' || state === 'closing') openDoors();
     else if (state === 'open') later(closeDoors, CONFIG.holdMs);
     return;
   }
   if (req.has(i)) return;
-  req.add(i);
-  render();
+  req.add(i); render();
   if (state === 'idle') decide();
 }
 
 function decide() {
   if (stopped) return;
-  if (req.has(pos)) { req.delete(pos); openDoors(); return; }
+  if (atIndex !== null && req.has(atIndex)) { req.delete(atIndex); openDoors(); return; }
   if (!req.size) { state = 'idle'; dir = 0; render(); return; }
-  const up = anyAbove(), down = anyBelow();
+  const up = ahead(1).length, down = ahead(-1).length;
   if (!((dir === 1 && up) || (dir === -1 && down))) {
     if (up && down) {
-      const near = [...req].sort((a, b) => Math.abs(a - pos) - Math.abs(b - pos))[0];
-      dir = near > pos ? 1 : -1;
+      const near = [...req].sort((a, b) => Math.abs(LV[a] - level) - Math.abs(LV[b] - level))[0];
+      dir = LV[near] > level ? 1 : -1;
     } else dir = up ? 1 : -1;
   }
-  state = 'moving'; render();
-  later(step, CONFIG.floorMs);
+  state = 'moving'; atIndex = null; v = 0;
+  startLoop();
 }
 
-function step() {
-  const prev = pos;
-  pos += dir;
-  animateFloor(pos > prev);
-  if (req.has(pos)) { arrive(); return; }
-  sfx.tick();
+function startLoop() { lastT = performance.now(); cancelAnimationFrame(raf); raf = requestAnimationFrame(frame); }
+
+function frame(t) {
+  const dt = Math.min(0.05, (t - lastT) / 1000); lastT = t;
+  const list = ahead(dir);
+  if (!list.length) { v = 0; decide(); return; }
+  const target = list.sort((a, b) => Math.abs(LV[a] - level) - Math.abs(LV[b] - level))[0];
+  const dist = Math.abs(LV[target] - level);
+  // accelerate to cruise, brake smoothly into the stop
+  const vMax = Math.min(CONFIG.maxV, Math.sqrt(2 * CONFIG.accel * dist));
+  v = Math.max(0.8, Math.min(v + CONFIG.accel * dt, vMax));
+  const stepLen = v * dt;
+  const prev = level;
+  if (stepLen >= dist) { level = LV[target]; render(); arrive(target); return; }
+  level += dir * stepLen;
+  // tick + blue flash when passing another button's floor
+  LV.forEach((lv, i) => {
+    if (i !== target && (lv - prev) * (lv - level) < 0) { passedIdx = i; passedAt = performance.now(); sfx.tick(); }
+  });
   render();
-  later(step, CONFIG.floorMs);
+  raf = requestAnimationFrame(frame);
 }
 
-function arrive() {
-  req.delete(pos);
-  const more = dir === 1 ? anyAbove() : anyBelow();
-  if (!more) dir = req.size ? -dir : 0;
+function arrive(i) {
+  v = 0; atIndex = i; req.delete(i);
+  if (!ahead(dir).length) dir = req.size ? -dir : 0;
   sfx.chime(dir === -1);
-  const label = F[pos];
-  speak(sayFloor(label) + (dir === 1 ? '. Going up.' : dir === -1 ? '. Going down.' : '.'), 500);
+  speak(sayFloor(F[i]) + (dir === 1 ? '. Going up.' : dir === -1 ? '. Going down.' : '.'), 500);
   openDoors();
 }
 
@@ -506,7 +565,6 @@ function alarmBtn() {
   setTimeout(() => { alarmOn = false; $('btnAlarm').classList.remove('ringing'); }, 2400);
   speak('Alarm. Help is on the way.', 2500);
 }
-
 let phoneOn = false;
 function phoneBtn() {
   if (phoneOn) return;
@@ -515,50 +573,62 @@ function phoneBtn() {
   speak('Hello! This is the elevator helper. How can I help you today?', 3000);
   setTimeout(() => { phoneOn = false; $('btnPhone').classList.remove('calling'); }, 7500);
 }
-
 function stopBtn() {
   if (!stopped) {
-    stopped = true; pausedState = state; clearTimeout(timer);
+    stopped = true; pausedState = state; clearTimeout(timer); cancelAnimationFrame(raf); v = 0;
     sfx.buzz(); speak('Emergency stop.', 200);
   } else {
     stopped = false; speak('Resuming.', 0);
-    if (pausedState === 'moving') { state = 'moving'; later(step, CONFIG.floorMs); }
+    if (pausedState === 'moving') { state = 'moving'; startLoop(); }
     else if (pausedState === 'opening' || pausedState === 'open') { state = 'open'; later(closeDoors, 1500); }
     else if (pausedState === 'closing') closeDoors();
     else decide();
   }
   render();
 }
-
 function flash(id) { const b = $(id); b.classList.add('active-door'); clearTimeout(b._t); b._t = setTimeout(() => b.classList.remove('active-door'), 600); }
 
 /* ---------------- Rendering ---------------- */
-function animateFloor(goingUp) {
-  floorEl.classList.remove('from-below', 'from-above');
-  void floorEl.offsetWidth;
-  floorEl.classList.add(goingUp ? 'from-below' : 'from-above');
-}
+const speedEl = $('speed'), heightEl = $('height'), carEl = $('car'), marksEl = $('reqMarks');
+let lastReqKey = '';
 function render() {
-  floorEl.textContent = F[pos];
-  floorEl.classList.toggle('long', F[pos].length >= 4);
+  const label = labelAt(level);
+  if (floorEl.textContent !== label) floorEl.textContent = label;
+  speedEl.textContent = (v * CONFIG.speedScale).toFixed(1);
+  heightEl.textContent = Math.round((level - 1) * CONFIG.metersPerFloor);
+  carEl.setAttribute('transform', `translate(0 ${yOf(level).toFixed(1)})`);
+
   lcd.dataset.dir = stopped ? 'none' : dir > 0 ? 'up' : dir < 0 ? 'down' : 'none';
   lcd.dataset.moving = String(state === 'moving' && !stopped);
   lcd.dataset.door = state === 'opening' || state === 'open' || state === 'closing' ? state : 'closed';
   lcd.dataset.stopped = String(stopped);
-  let m;
-  if (stopped) m = 'EMERGENCY STOP';
-  else if (state === 'moving') m = dir > 0 ? 'GOING UP' : 'GOING DOWN';
-  else if (state === 'opening') m = 'DOORS OPENING';
-  else if (state === 'open') m = 'DOORS OPEN';
-  else if (state === 'closing') m = 'DOORS CLOSING';
-  else m = 'WELCOME';
-  msgEl.textContent = m;
+
+  const flashIdx = performance.now() - passedAt < 300 ? passedIdx : null;
+  const cur = atIndex !== null ? atIndex : flashIdx;
   buttons.forEach((b, i) => {
-    b.classList.toggle('current', i === pos);
+    b.classList.toggle('current', i === cur);
     b.classList.toggle('selected', req.has(i));
   });
   $('btnStop').classList.toggle('stopped', stopped);
+
+  const key = [...req].sort().join(',');
+  if (key !== lastReqKey) {          // white ticks on the tower for selected floors
+    lastReqKey = key;
+    marksEl.innerHTML = [...req].map(i => { const y = yOf(LV[i]).toFixed(1); return `<path class="req-mark" d="M140 ${y} l10 -5 v10 z"/>`; }).join('');
+  }
 }
+
+/* ---------------- Tower drawing ---------------- */
+(function drawTower() {
+  // tapered supertall with three setbacks; points listed up the left side, mirrored on the right
+  const L = [[36, 955], [39, 650], [45, 650], [48, 420], [54, 420], [57, 235], [63, 235], [67, 150]];
+  const pts = L.concat(L.slice().reverse().map(([x, y]) => [160 - x, y]));
+  const d = 'M' + pts.map(p => p.join(' ')).join(' L') + ' Z';
+  $('towerPath').setAttribute('d', d);
+  // setback bands
+  $('bands').innerHTML = [650, 420, 235].map(y => `<rect x="30" y="${y - 3}" width="100" height="4" fill="#f4fbff" opacity=".85"/>`).join('')
+    + '<rect x="64" y="150" width="32" height="10" fill="#f4fbff" opacity=".9"/>';
+})();
 
 /* ---------------- Build the panel ---------------- */
 function makeBtn(i, isLobby) {
@@ -613,7 +683,7 @@ function layout() {
   const keys = $('keys'), cs = getComputedStyle(keys);
   const W = keys.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
   const H = keys.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
-  const byW = (W / CONFIG.columns) * 0.8;
+  const byW = (W / CONFIG.columns) * 0.86;
   const byH = H / (rows * 1.22 + 0.95);
   root.setProperty('--key', Math.max(44, Math.floor(Math.min(byW, byH))) + 'px');
 }
@@ -632,7 +702,7 @@ function unlock() {
 
 /* Grown-up mute: press and hold the screen for 2 seconds */
 let holdTimer = null;
-$('readout').addEventListener('pointerdown', () => {
+$('topbar').addEventListener('pointerdown', () => {
   holdTimer = setTimeout(() => {
     muted = !muted;
     document.body.classList.toggle('muted', muted);
@@ -640,7 +710,7 @@ $('readout').addEventListener('pointerdown', () => {
     if (muted && hasSpeech) speechSynthesis.cancel();
   }, 2000);
 });
-['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => $('readout').addEventListener(ev, () => clearTimeout(holdTimer)));
+['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => $('topbar').addEventListener(ev, () => clearTimeout(holdTimer)));
 
 /* Block pinch / double-tap zoom and the long-press menu */
 document.addEventListener('gesturestart', e => e.preventDefault());
@@ -650,11 +720,12 @@ document.addEventListener('contextmenu', e => e.preventDefault());
 /* Clock */
 function tickClock() {
   const d = new Date();
-  $('clock').textContent = d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+  $('clock').textContent = (d.toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' }) + '   ·   ' + d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })).toUpperCase();
 }
 tickClock(); setInterval(tickClock, 10000);
 
 render();
+
 
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
   navigator.serviceWorker.register('sw.js').catch(() => {});
