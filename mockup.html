@@ -1,0 +1,740 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Elevator">
+<meta name="theme-color" content="#16181b">
+<title>Elevator Panel — Mockup</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" href="icons/icon-192.png">
+<style>
+  :root {
+    --blue: #3ea6ff;
+    --white: #ffffff;
+    --amber: #e0a020;
+    --red: #d2382f;
+    --btn: 96px;
+    --door-ms: 1000ms;
+    --brushed: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='600'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.002 0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 0 0 0 0 0.32'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; height: 100%; overflow: hidden;
+    background: #16181b;
+    overscroll-behavior: none;
+  }
+  body {
+    font-family: -apple-system, "SF Pro Display", "Helvetica Neue", Helvetica, Arial, sans-serif;
+    -webkit-user-select: none; user-select: none;
+    -webkit-touch-callout: none;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+
+  /* ---------- Frame + brushed steel plate ---------- */
+  .frame {
+    position: fixed; inset: 0;
+    padding: max(env(safe-area-inset-top), 14px) max(env(safe-area-inset-right), 14px)
+             max(env(safe-area-inset-bottom), 14px) max(env(safe-area-inset-left), 14px);
+    background: linear-gradient(180deg, #2a2c30, #121316);
+  }
+  .plate {
+    position: relative; height: 100%;
+    border-radius: 22px;
+    padding: 3.2vh 4.5vw 2.8vh;
+    display: flex; flex-direction: column; gap: 2.6vh;
+    background-color: #b8bcc1;
+    background-image: var(--brushed),
+      linear-gradient(105deg, #8f949a 0%, #dcdfe2 20%, #a6abb0 42%, #e6e8ea 60%, #9ca1a6 82%, #c7cacd 100%);
+    background-blend-mode: overlay, normal;
+    background-size: 600px 600px, 100% 100%;
+    box-shadow:
+      inset 0 2px 1px rgba(255,255,255,.85),
+      inset 0 -2px 2px rgba(0,0,0,.35),
+      inset 0 0 0 1px rgba(0,0,0,.25),
+      0 0 0 2px #0b0c0e;
+  }
+  .screw {
+    position: absolute; width: 16px; height: 16px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #f4f5f6, #8a8f94 70%);
+    box-shadow: inset 0 -1px 2px rgba(0,0,0,.4), 0 1px 1px rgba(255,255,255,.7);
+  }
+  .screw::after {
+    content: ""; position: absolute; left: 3px; right: 3px; top: 7px; height: 2px;
+    background: #5d6267; border-radius: 1px; transform: rotate(35deg);
+  }
+  .screw.tl { top: 12px; left: 12px; } .screw.tr { top: 12px; right: 12px; }
+  .screw.bl { bottom: 12px; left: 12px; } .screw.br { bottom: 12px; right: 12px; }
+
+  /* ---------- Screen ---------- */
+  .lcd-bezel {
+    flex: 1 1 auto; min-height: 0;
+    padding: 10px; border-radius: 18px;
+    background: linear-gradient(180deg, #2c2f33, #101215);
+    box-shadow: 0 0 0 2px #73787d, 0 0 0 4px #e3e5e7, 0 8px 18px rgba(0,0,0,.35);
+  }
+  .lcd {
+    position: relative; height: 100%; border-radius: 10px; overflow: hidden;
+    display: flex; flex-direction: row;
+    background: radial-gradient(ellipse at 70% -10%, #17304f 0%, #0a1322 45%, #04070c 100%);
+    color: #eef5ff;
+  }
+  .lcd::after { content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(160deg, rgba(255,255,255,.10) 0%, rgba(255,255,255,0) 35%); }
+  @keyframes blink { 50% { opacity: .2; } }
+
+  /* ---------- Left: building display ---------- */
+  .disp {
+    position: relative; flex: 0 0 44%; min-width: 0;
+    display: flex; flex-direction: column;
+    background: linear-gradient(180deg, #0b2a63 0%, #1c5cb3 42%, #4f9de6 78%, #9fd0f6 100%);
+    border-right: 1px solid rgba(160,190,230,.25);
+    overflow: hidden;
+  }
+  .cloud { position: absolute; border-radius: 50%; background: rgba(255,255,255,.55); filter: blur(10px); pointer-events: none; animation: drift 60s linear infinite; }
+  .cloud.c1 { width: 46%; height: 5%; top: 34%; left: -10%; }
+  .cloud.c2 { width: 36%; height: 4%; top: 56%; left: 60%; animation-duration: 80s; animation-delay: -30s; opacity: .8; }
+  .cloud.c3 { width: 54%; height: 6%; top: 74%; left: 20%; animation-duration: 95s; animation-delay: -50s; opacity: .7; }
+  @keyframes drift { from { transform: translateX(-60%); } to { transform: translateX(160%); } }
+
+  .topbar {
+    position: relative; display: flex; justify-content: space-between; align-items: center;
+    padding: 1.2vh 3.2vw 1vh; border-bottom: 1px solid rgba(255,255,255,.18);
+    font-size: min(1.45vh, 2.2vw); letter-spacing: .12em; font-weight: 600; color: #dcebff;
+    background: rgba(4,14,36,.35);
+  }
+  .topbar .msg { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .topbar .right { display: flex; gap: 1.4vw; font-variant-numeric: tabular-nums; }
+  .mute-icon { display: none; color: #ff9b8f; }
+  body.muted .mute-icon { display: inline; }
+
+  .headline { position: relative; display: flex; align-items: center; gap: 2vw; padding: 1.6vh 3.2vw .6vh; }
+  .arrow { width: min(8vh, 13vw); aspect-ratio: 1; flex: 0 0 auto; opacity: .25; transition: opacity .3s; }
+  .arrow svg { width: 100%; height: 100%; display: block; }
+  .arrow path { fill: #ffffff; }
+  .lcd[data-dir="up"] .arrow, .lcd[data-dir="down"] .arrow { opacity: 1; filter: drop-shadow(0 0 8px rgba(255,255,255,.7)); }
+  .lcd[data-dir="down"] .arrow svg { transform: rotate(180deg); }
+  .lcd[data-moving="true"] .arrow .chev { animation: scroll .8s linear infinite; }
+  @keyframes scroll { from { transform: translateY(14%); opacity: .25; } 50% { opacity: 1; } to { transform: translateY(-14%); opacity: .25; } }
+  .floor {
+    font-size: min(9vh, 10vw); font-weight: 300; line-height: 1; letter-spacing: -.01em;
+    font-variant-numeric: tabular-nums; color: #fff;
+    text-shadow: 0 2px 14px rgba(0,30,80,.45);
+    white-space: nowrap;
+  }
+
+  .mid { position: relative; flex: 1 1 auto; min-height: 0; display: flex; }
+  .stats { flex: 0 0 46%; display: flex; flex-direction: column; justify-content: flex-start; gap: 2.4vh; padding: 2vh 0 0 3.2vw; z-index: 1; }
+  .stat .k { display: block; font-size: min(1.35vh, 2vw); letter-spacing: .2em; font-weight: 600; color: #cfe3ff; }
+  .stat .v { display: block; margin-top: .3vh; font-size: min(3.4vh, 5vw); font-weight: 400; color: #fff; font-variant-numeric: tabular-nums; text-shadow: 0 1px 8px rgba(0,30,80,.4); }
+  .stat .v small { font-size: .5em; font-weight: 500; margin-left: .25em; color: #dcebff; }
+  .doors { width: min(6vh, 9vw); aspect-ratio: 1; margin-top: .6vh; opacity: .55; transition: opacity .3s; }
+  .doors svg { width: 100%; height: 100%; display: block; overflow: visible; }
+  .doors .frame-r { fill: none; stroke: #fff; stroke-width: 5; }
+  .doors .leaf { fill: #ffffff; transition: transform var(--door-ms) ease-in-out; }
+  .lcd[data-door="opening"] .doors, .lcd[data-door="open"] .doors, .lcd[data-door="closing"] .doors { opacity: 1; filter: drop-shadow(0 0 6px rgba(255,255,255,.8)); }
+  .lcd[data-door="opening"] .leaf.l, .lcd[data-door="open"] .leaf.l { transform: translateX(-30px); }
+  .lcd[data-door="opening"] .leaf.r, .lcd[data-door="open"] .leaf.r { transform: translateX(30px); }
+
+  .tower { position: absolute; right: 0; top: 0; bottom: 0; width: 66%; }
+  .tower svg { width: 100%; height: 100%; display: block; }
+  .pulse { animation: pulse 1.2s ease-out infinite; transform-box: fill-box; transform-origin: center; }
+  @keyframes pulse { from { transform: scale(.6); opacity: .9; } to { transform: scale(2.4); opacity: 0; } }
+  .req-mark { fill: #fff; filter: drop-shadow(0 0 3px #fff); }
+
+  .lcd[data-stopped="true"] .disp::before { content: ""; position: absolute; inset: 0; background: rgba(200,20,20,.35); z-index: 2; pointer-events: none; animation: blink 1s steps(1) infinite; }
+  .lcd[data-stopped="true"] .topbar { color: #ffd0cb; }
+
+  /* ---------- Touch keys (on the screen) ---------- */
+  .keys { flex: 1 1 auto; min-height: 0; min-width: 0; display: flex; flex-direction: column; gap: 1.8vh; padding: 2.6vh 2.2vw 2.6vh; }
+  .grid {
+    flex: 1 1 auto; min-height: 0;
+    display: grid; grid-template-columns: repeat(var(--cols, 5), 1fr);
+    grid-auto-rows: 1fr;
+  }
+  .slot { display: flex; align-items: center; justify-content: center; min-height: 0; }
+  .key {
+    position: relative; flex: 0 0 auto;
+    width: var(--key); height: var(--key); border-radius: calc(var(--key) * .2);
+    padding: 0; margin: 0; cursor: pointer;
+    font: inherit; font-size: calc(var(--key) * .34); font-weight: 300; color: #e8f1ff;
+    font-variant-numeric: tabular-nums;
+    background: linear-gradient(180deg, rgba(70,110,165,.26), rgba(25,45,80,.26));
+    border: calc(var(--key) * .035) solid rgba(150,185,230,.30);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.10), inset 0 0 18px rgba(80,140,220,.08);
+    transition: border-color .2s, box-shadow .2s, background .15s, transform .08s;
+    touch-action: manipulation;
+  }
+  .key.long { font-size: calc(var(--key) * .27); }
+  .key.pressed { background: linear-gradient(180deg, rgba(120,170,235,.45), rgba(40,75,130,.45)); transform: scale(.97); }
+  .key.selected {
+    border-color: var(--white); color: #fff;
+    box-shadow: 0 0 16px 2px rgba(255,255,255,.55), inset 0 0 14px rgba(255,255,255,.22);
+    text-shadow: 0 0 10px rgba(255,255,255,.8);
+  }
+  .key.current {
+    border-color: var(--blue);
+    background: linear-gradient(180deg, rgba(62,166,255,.30), rgba(20,60,120,.30));
+    box-shadow: 0 0 18px 3px rgba(62,166,255,.7), inset 0 0 16px rgba(62,166,255,.3);
+  }
+  .lobby-row { flex: 0 0 auto; display: flex; padding: 0 calc((100% / var(--cols, 5) - var(--key)) / 2); }
+  .key.lobby { width: 100%; height: calc(var(--key) * .72); display: flex; align-items: center; justify-content: center; gap: .5em; }
+  .key.lobby .word { font-size: .42em; letter-spacing: .35em; font-weight: 500; opacity: .85; }
+
+  /* ---------- Mechanical buttons ---------- */
+  .btn {
+    position: relative; flex: 0 0 auto;
+    width: var(--btn); height: var(--btn); border-radius: 50%;
+    border: 0; padding: 0; margin: 0; cursor: pointer;
+    font: inherit; font-size: calc(var(--btn) * .36); font-weight: 500; color: #3b3f44;
+    font-variant-numeric: tabular-nums;
+    background: radial-gradient(circle at 50% 35%, #f6f7f8 0%, #c9cdd1 55%, #969ba0 100%);
+    box-shadow:
+      0 0 0 calc(var(--btn) * .035) #6f7479,
+      0 0 0 calc(var(--btn) * .065) #dfe1e3,
+      0 calc(var(--btn) * .06) calc(var(--btn) * .12) rgba(0,0,0,.35),
+      inset 0 2px 3px rgba(255,255,255,.9),
+      inset 0 -4px 8px rgba(0,0,0,.22);
+    text-shadow: 0 1px 0 rgba(255,255,255,.75), 0 -1px 0 rgba(0,0,0,.3);
+    transition: transform .08s;
+    touch-action: manipulation;
+  }
+  .btn::before { /* status ring */
+    content: ""; position: absolute; inset: calc(var(--btn) * -.14);
+    border-radius: inherit;
+    border: calc(var(--btn) * .045) solid rgba(45,49,54,.35);
+    transition: border-color .2s, box-shadow .2s;
+    pointer-events: none;
+  }
+  .btn.pressed { transform: scale(.95); }
+  .extras { flex: 0 0 auto; padding-top: .6vh; display: grid; grid-template-columns: repeat(5, 1fr); }
+  .extra-slot { display: flex; flex-direction: column; align-items: center; gap: calc(var(--btn) * .2); }
+  .btn.small { --b: calc(var(--btn) * .8); width: var(--b); height: var(--b); display: flex; align-items: center; justify-content: center; }
+  .btn.small::before { inset: calc(var(--btn) * -.11); border-width: calc(var(--btn) * .04); }
+  .btn.small svg { width: 52%; height: 52%; display: block; }
+  .btn.small { color: #53585e; }
+  .btn.small svg * { fill: none; stroke: currentColor; stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; }
+  .btn.small svg { transition: filter .15s; }
+  /* Lit state: backlit icon + halo ring */
+  .btn.small.pressed, .btn.ringing, .btn.calling, .btn.stopped, .btn.active-door {
+    color: #ffffff;
+    background: radial-gradient(circle at 50% 38%, #9ea4aa 0%, #7b8187 60%, #5f656b 100%);
+  }
+  .btn.small.pressed svg, .btn.ringing svg, .btn.calling svg, .btn.stopped svg, .btn.active-door svg {
+    filter: drop-shadow(0 0 3px rgba(255,255,255,.95)) drop-shadow(0 0 9px rgba(200,228,255,.9));
+  }
+  .btn.small.pressed::before, .btn.ringing::before, .btn.calling::before, .btn.stopped::before, .btn.active-door::before {
+    border-color: #ffffff; box-shadow: 0 0 16px 4px rgba(255,255,255,.85), inset 0 0 8px rgba(255,255,255,.6);
+  }
+  .btn.ringing::before, .btn.ringing svg { animation: blink .4s steps(1) infinite; }
+  .btn.stopped::before, .btn.stopped svg { animation: blink 1s steps(1) infinite; }
+  .label {
+    font-size: calc(var(--btn) * .15); letter-spacing: .25em; font-weight: 600; color: #4a4f55;
+    text-shadow: 0 1px 0 rgba(255,255,255,.6);
+  }
+</style>
+</head>
+<body>
+<div class="frame">
+  <div class="plate">
+    <div class="screw tl"></div><div class="screw tr"></div><div class="screw bl"></div><div class="screw br"></div>
+
+    <div class="lcd-bezel">
+      <div class="lcd" id="lcd" data-dir="none" data-door="closed" data-moving="false" data-stopped="false">
+        <section class="disp" id="disp">
+          <div class="cloud c1"></div><div class="cloud c2"></div><div class="cloud c3"></div>
+          <div class="topbar"><span class="msg" id="msg">WELCOME</span><span class="right"><span class="mute-icon">MUTED</span><span id="clock"></span></span></div>
+          <div class="headline">
+            <div class="arrow"><svg viewBox="0 0 100 100"><g class="chev"><path d="M50 10 L88 48 H66 L50 32 L34 48 H12 Z"/><path d="M50 48 L88 86 H66 L50 70 L34 86 H12 Z"/></g></svg></div>
+            <div class="floor" id="floor">L</div>
+          </div>
+          <div class="mid">
+            <div class="stats">
+              <div class="stat"><span class="k">SPEED</span><span class="v"><span id="speed">0.0</span><small>m/s</small></span></div>
+              <div class="stat"><span class="k">HEIGHT</span><span class="v"><span id="height">0</span><small>m</small></span></div>
+              <div class="stat"><span class="k">DOORS</span>
+                <div class="doors"><svg viewBox="0 0 100 100">
+                  <rect class="frame-r" x="14" y="10" width="72" height="84" rx="3"/>
+                  <clipPath id="dclip"><rect x="17" y="13" width="66" height="78"/></clipPath>
+                  <g clip-path="url(#dclip)"><rect class="leaf l" x="18" y="14" width="31" height="76"/><rect class="leaf r" x="51" y="14" width="31" height="76"/></g>
+                </svg></div>
+              </div>
+            </div>
+            <div class="tower">
+              <svg viewBox="0 0 160 1000" preserveAspectRatio="xMidYMax meet" id="towerSvg">
+                <defs>
+                  <linearGradient id="glass" x1="0" x2="1">
+                    <stop offset="0" stop-color="#7fb2de"/><stop offset=".45" stop-color="#e8f5ff"/><stop offset=".6" stop-color="#cbe6fb"/><stop offset="1" stop-color="#6a9fcf"/>
+                  </linearGradient>
+                  <pattern id="floors" width="160" height="7" patternUnits="userSpaceOnUse"><rect width="160" height="1.3" fill="rgba(25,70,130,.28)"/></pattern>
+                  <clipPath id="tclip"><path id="towerPath" d=""/></clipPath>
+                  <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3"/></filter>
+                </defs>
+                <line x1="80" y1="40" x2="80" y2="150" stroke="#e8f5ff" stroke-width="2.2"/>
+                <use href="#towerPath" fill="url(#glass)"/>
+                <g clip-path="url(#tclip)">
+                  <rect x="0" y="0" width="160" height="1000" fill="url(#floors)"/>
+                  <rect x="79" y="0" width="2" height="1000" fill="rgba(25,70,130,.25)"/>
+                  <rect x="60" y="0" width="1" height="1000" fill="rgba(25,70,130,.18)"/><rect x="99" y="0" width="1" height="1000" fill="rgba(25,70,130,.18)"/>
+                </g>
+                <g id="bands"></g>
+                <rect x="22" y="905" width="116" height="50" rx="2" fill="#dbe9f5"/>
+                <rect x="22" y="918" width="116" height="16" fill="#3e6a99"/>
+                <rect x="0" y="955" width="160" height="45" fill="#2a4a6e"/>
+                <rect x="0" y="955" width="160" height="2" fill="#9fd0f6" opacity=".7"/>
+                <g id="reqMarks"></g>
+                <g id="car">
+                  <rect x="26" y="-1.5" width="108" height="3" fill="#ff3d7f" filter="url(#glow)"/>
+                  <rect x="30" y="-1" width="100" height="2" fill="#ff7aa8"/>
+                  <circle class="pulse" cx="80" cy="0" r="7" fill="none" stroke="#ff3d7f" stroke-width="2"/>
+                  <circle cx="80" cy="0" r="6.5" fill="#ff2f72" stroke="#fff" stroke-width="2"/>
+                </g>
+              </svg>
+            </div>
+          </div>
+        </section>
+        <div class="keys" id="keys">
+          <div class="grid" id="grid"></div>
+          <div class="lobby-row" id="lobbyRow"></div>
+        </div>
+      </div>
+    </div>
+
+      <div class="extras" id="extras">
+        <div class="extra-slot">
+          <button class="btn small" id="btnOpen" aria-label="Door open">
+            <svg viewBox="0 0 100 100"><path d="M44 22 V78 M56 22 V78"/><path d="M33 50 H8 M18 39 L8 50 L18 61"/><path d="M67 50 H92 M82 39 L92 50 L82 61"/></svg>
+          </button>
+          <span class="label">OPEN</span>
+        </div>
+        <div class="extra-slot">
+          <button class="btn small" id="btnClose" aria-label="Door close">
+            <svg viewBox="0 0 100 100"><path d="M8 22 V78 M92 22 V78"/><path d="M19 50 H42 M32 39 L42 50 L32 61"/><path d="M81 50 H58 M68 39 L58 50 L68 61"/></svg>
+          </button>
+          <span class="label">CLOSE</span>
+        </div>
+        <div class="extra-slot">
+          <button class="btn small" id="btnAlarm" aria-label="Alarm">
+            <svg viewBox="0 0 100 100"><path d="M50 14 V20"/><path d="M28 70 V48 A22 22 0 0 1 72 48 V70"/><path d="M20 70 H80"/><path d="M43 80 A7 7 0 0 0 57 80"/></svg>
+          </button>
+          <span class="label">ALARM</span>
+        </div>
+        <div class="extra-slot">
+          <button class="btn small" id="btnPhone" aria-label="Phone">
+            <svg viewBox="0 0 100 100"><path d="M28 14 H40 L46 32 L37 40 C41 50 50 59 60 63 L68 54 L86 60 V72 C86 80 80 86 72 86 C42 84 16 58 14 28 C14 20 20 14 28 14 Z"/></svg>
+          </button>
+          <span class="label">PHONE</span>
+        </div>
+        <div class="extra-slot">
+          <button class="btn small" id="btnStop" aria-label="Emergency stop">
+            <svg viewBox="0 0 100 100"><path d="M35 10 H65 L90 35 V65 L65 90 H35 L10 65 V35 Z"/><path d="M32 50 H68"/></svg>
+          </button>
+          <span class="label">STOP</span>
+        </div>
+      </div>
+  </div>
+</div>
+
+<script>
+/* =========================================================
+   CONFIG — edit floors here once you decide on them.
+   List floors from BOTTOM to TOP. The lobby gets the big
+   full-width button; every other floor goes in the grid.
+   Example with a basement: ['B2','B1','L','2','3', ...]
+   ========================================================= */
+const CONFIG = {
+  floors: ['L', '2','4','6','10','11','13','55','70','71','72','93','113','114','132','133M','136','169','178','179','181'],
+  lobby: 'L',
+  columns: 4,
+  spoken: { L: 'Lobby', B1: 'Basement one', B2: 'Basement two', P: 'Parking', R: 'Roof', PH: 'Penthouse' },
+  maxV: 30,            // floors per second at cruise (fast pretend ride)
+  accel: 12,           // floors per second²
+  metersPerFloor: 4.2, // for the HEIGHT readout
+  speedScale: 0.6,     // SPEED readout = floors/s × this (max ≈ 18 m/s, looks realistic)
+  doorMs: 1000,   // doors opening / closing animation
+  holdMs: 3500,   // how long doors stay open
+};
+
+/* ---------------- Audio (synthesized, no files) ---------------- */
+let ac = null, master = null, muted = false;
+function audio() {
+  if (!ac) {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    ac = new AC();
+    master = ac.createGain();
+    master.gain.value = 0.9;
+    master.connect(ac.destination);
+  }
+  if (ac.state === 'suspended') ac.resume();
+  return ac;
+}
+function tone(f, { t = 0, dur = 0.2, vol = 0.2, type = 'sine', attack = 0.005 } = {}) {
+  const c = audio(); if (!c) return;
+  const o = c.createOscillator(), g = c.createGain();
+  const s = c.currentTime + t;
+  o.type = type; o.frequency.value = f;
+  g.gain.setValueAtTime(0.0001, s);
+  g.gain.linearRampToValueAtTime(vol, s + attack);
+  g.gain.exponentialRampToValueAtTime(0.0001, s + dur);
+  o.connect(g).connect(master);
+  o.start(s); o.stop(s + dur + 0.05);
+}
+const sfx = {
+  click() { tone(2600, { dur: 0.03, vol: 0.04, type: 'square' }); tone(170, { dur: 0.07, vol: 0.18 }); },
+  tick()  { tone(3400, { dur: 0.025, vol: 0.025 }); },
+  bell(f, t) { // soft luxury chime
+    tone(f, { t, dur: 1.8, vol: 0.28, attack: 0.004 });
+    tone(f * 2.01, { t, dur: 1.0, vol: 0.07 });
+    tone(f * 3.0, { t, dur: 0.5, vol: 0.025 });
+  },
+  chime(down) { if (down) { this.bell(1319, 0); this.bell(1047, 0.45); } else { this.bell(1319, 0); } },
+  whoosh(ms) {
+    const c = audio(); if (!c) return;
+    const len = ms / 1000, buf = c.createBuffer(1, c.sampleRate * len, c.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    const src = c.createBufferSource(), lp = c.createBiquadFilter(), g = c.createGain(), s = c.currentTime;
+    src.buffer = buf; lp.type = 'lowpass'; lp.frequency.value = 420;
+    g.gain.setValueAtTime(0.0001, s);
+    g.gain.linearRampToValueAtTime(0.07, s + len * 0.3);
+    g.gain.linearRampToValueAtTime(0.0001, s + len);
+    src.connect(lp).connect(g).connect(master); src.start(s);
+  },
+  alarm(sec = 2.4) {
+    const c = audio(); if (!c) return;
+    const s = c.currentTime, o = c.createOscillator(), o2 = c.createOscillator(), lfo = c.createOscillator();
+    const lfoGain = c.createGain(), g = c.createGain();
+    o.type = 'square'; o.frequency.value = 1150; o2.type = 'square'; o2.frequency.value = 2310;
+    lfo.type = 'square'; lfo.frequency.value = 26; lfoGain.gain.value = 0.04;
+    g.gain.value = 0.04;
+    lfo.connect(lfoGain).connect(g.gain);
+    o.connect(g); o2.connect(g); g.connect(master);
+    g.gain.setValueAtTime(0.04, s + sec - 0.05); g.gain.linearRampToValueAtTime(0, s + sec);
+    [o, o2, lfo].forEach(n => { n.start(s); n.stop(s + sec); });
+  },
+  ring() { // two "brr-brr" rings
+    [0, 1.7].forEach(base => [0, 0.55].forEach(off => {
+      tone(400, { t: base + off, dur: 0.4, vol: 0.09, attack: 0.02 });
+      tone(450, { t: base + off, dur: 0.4, vol: 0.09, attack: 0.02 });
+    }));
+  },
+  buzz() { tone(110, { dur: 0.7, vol: 0.18, type: 'sawtooth', attack: 0.02 }); tone(55, { dur: 0.7, vol: 0.2, attack: 0.02 }); },
+};
+
+/* ---------------- Voice ---------------- */
+const hasSpeech = 'speechSynthesis' in window;
+let voice = null;
+function pickVoice() {
+  if (!hasSpeech) return;
+  const vs = speechSynthesis.getVoices();
+  voice = vs.find(v => /^(Samantha|Ava|Allison|Susan|Karen|Moira)/.test(v.name) && v.lang.startsWith('en'))
+       || vs.find(v => v.lang === 'en-US') || vs.find(v => v.lang && v.lang.startsWith('en')) || null;
+}
+if (hasSpeech) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
+let speakTimer = null;
+function speak(text, delay = 0) {
+  if (!hasSpeech || muted) return;
+  clearTimeout(speakTimer);
+  speakTimer = setTimeout(() => {
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    if (voice) u.voice = voice;
+    u.rate = 0.95; u.pitch = 1.05; u.volume = 1;
+    speechSynthesis.speak(u);
+  }, delay);
+}
+const sayFloor = label => CONFIG.spoken[label]
+  || (/^\d+$/.test(label) ? 'Floor ' + label
+  : /^\d+M$/.test(label) ? 'Floor ' + label.slice(0, -1) + ' Mezzanine' : label);
+
+/* ---------------- Floors → real levels ---------------- */
+const F = CONFIG.floors;
+const levelOf = l => l === CONFIG.lobby ? 1 : /^\d+M$/.test(l) ? parseInt(l, 10) + 0.5 : /^\d+$/.test(l) ? +l : 1;
+const LV = F.map(levelOf);
+const TOP = Math.max(...LV);
+const lobbyIndex = Math.max(0, F.indexOf(CONFIG.lobby));
+const GROUND_Y = 950, TOP_Y = 165;               // tower drawing: lobby → top floor
+const yOf = lv => GROUND_Y - (lv - 1) / (TOP - 1) * (GROUND_Y - TOP_Y);
+function labelAt(lv) {
+  for (let i = 0; i < LV.length; i++) if (Math.abs(LV[i] - lv) < 0.06) return F[i];
+  const r = Math.round(lv);
+  return r <= 1 ? CONFIG.lobby : String(r);
+}
+
+/* ---------------- Elevator state machine ---------------- */
+let level = LV[lobbyIndex], v = 0, dir = 0, state = 'idle', stopped = false, pausedState = null, timer = null;
+let atIndex = lobbyIndex, passedIdx = null, passedAt = 0, raf = null, lastT = 0;
+const req = new Set();
+const buttons = [];
+const $ = id => document.getElementById(id);
+const lcd = $('lcd'), floorEl = $('floor'), msgEl = $('msg');
+document.documentElement.style.setProperty('--door-ms', CONFIG.doorMs + 'ms');
+
+function later(fn, ms) { clearTimeout(timer); timer = setTimeout(fn, ms); }
+const ahead = d => [...req].filter(f => d > 0 ? LV[f] > level + 1e-6 : LV[f] < level - 1e-6);
+
+function pressFloor(i) {
+  if (stopped) { req.add(i); render(); return; }
+  if (i === atIndex && state !== 'moving') {
+    if (state === 'idle' || state === 'closing') openDoors();
+    else if (state === 'open') later(closeDoors, CONFIG.holdMs);
+    return;
+  }
+  if (req.has(i)) return;
+  req.add(i); render();
+  if (state === 'idle') decide();
+}
+
+function decide() {
+  if (stopped) return;
+  if (atIndex !== null && req.has(atIndex)) { req.delete(atIndex); openDoors(); return; }
+  if (!req.size) { state = 'idle'; dir = 0; render(); return; }
+  const up = ahead(1).length, down = ahead(-1).length;
+  if (!((dir === 1 && up) || (dir === -1 && down))) {
+    if (up && down) {
+      const near = [...req].sort((a, b) => Math.abs(LV[a] - level) - Math.abs(LV[b] - level))[0];
+      dir = LV[near] > level ? 1 : -1;
+    } else dir = up ? 1 : -1;
+  }
+  state = 'moving'; atIndex = null; v = 0;
+  startLoop();
+}
+
+function startLoop() { lastT = performance.now(); cancelAnimationFrame(raf); raf = requestAnimationFrame(frame); }
+
+function frame(t) {
+  const dt = Math.min(0.05, (t - lastT) / 1000); lastT = t;
+  const list = ahead(dir);
+  if (!list.length) { v = 0; decide(); return; }
+  const target = list.sort((a, b) => Math.abs(LV[a] - level) - Math.abs(LV[b] - level))[0];
+  const dist = Math.abs(LV[target] - level);
+  // accelerate to cruise, brake smoothly into the stop
+  const vMax = Math.min(CONFIG.maxV, Math.sqrt(2 * CONFIG.accel * dist));
+  v = Math.max(0.8, Math.min(v + CONFIG.accel * dt, vMax));
+  const stepLen = v * dt;
+  const prev = level;
+  if (stepLen >= dist) { level = LV[target]; render(); arrive(target); return; }
+  level += dir * stepLen;
+  // tick + blue flash when passing another button's floor
+  LV.forEach((lv, i) => {
+    if (i !== target && (lv - prev) * (lv - level) < 0) { passedIdx = i; passedAt = performance.now(); sfx.tick(); }
+  });
+  render();
+  raf = requestAnimationFrame(frame);
+}
+
+function arrive(i) {
+  v = 0; atIndex = i; req.delete(i);
+  if (!ahead(dir).length) dir = req.size ? -dir : 0;
+  sfx.chime(dir === -1);
+  speak(sayFloor(F[i]) + (dir === 1 ? '. Going up.' : dir === -1 ? '. Going down.' : '.'), 500);
+  openDoors();
+}
+
+function openDoors() {
+  state = 'opening'; sfx.whoosh(CONFIG.doorMs); render();
+  later(() => { state = 'open'; render(); later(closeDoors, CONFIG.holdMs); }, CONFIG.doorMs);
+}
+function closeDoors() {
+  state = 'closing'; sfx.whoosh(CONFIG.doorMs); render();
+  later(decide, CONFIG.doorMs);
+}
+
+function doorOpenBtn() {
+  flash('btnOpen');
+  if (stopped) return;
+  if (state === 'idle' || state === 'closing') openDoors();
+  else if (state === 'open') later(closeDoors, CONFIG.holdMs);
+}
+function doorCloseBtn() {
+  flash('btnClose');
+  if (stopped) return;
+  if (state === 'open') closeDoors();
+}
+
+let alarmOn = false;
+function alarmBtn() {
+  if (alarmOn) return;
+  alarmOn = true; $('btnAlarm').classList.add('ringing');
+  sfx.alarm(2.4);
+  setTimeout(() => { alarmOn = false; $('btnAlarm').classList.remove('ringing'); }, 2400);
+  speak('Alarm. Help is on the way.', 2500);
+}
+let phoneOn = false;
+function phoneBtn() {
+  if (phoneOn) return;
+  phoneOn = true; $('btnPhone').classList.add('calling');
+  sfx.ring();
+  speak('Hello! This is the elevator helper. How can I help you today?', 3000);
+  setTimeout(() => { phoneOn = false; $('btnPhone').classList.remove('calling'); }, 7500);
+}
+function stopBtn() {
+  if (!stopped) {
+    stopped = true; pausedState = state; clearTimeout(timer); cancelAnimationFrame(raf); v = 0;
+    sfx.buzz(); speak('Emergency stop.', 200);
+  } else {
+    stopped = false; speak('Resuming.', 0);
+    if (pausedState === 'moving') { state = 'moving'; startLoop(); }
+    else if (pausedState === 'opening' || pausedState === 'open') { state = 'open'; later(closeDoors, 1500); }
+    else if (pausedState === 'closing') closeDoors();
+    else decide();
+  }
+  render();
+}
+function flash(id) { const b = $(id); b.classList.add('active-door'); clearTimeout(b._t); b._t = setTimeout(() => b.classList.remove('active-door'), 600); }
+
+/* ---------------- Rendering ---------------- */
+const speedEl = $('speed'), heightEl = $('height'), carEl = $('car'), marksEl = $('reqMarks');
+let lastReqKey = '';
+function render() {
+  const label = labelAt(level);
+  if (floorEl.textContent !== label) floorEl.textContent = label;
+  speedEl.textContent = (v * CONFIG.speedScale).toFixed(1);
+  heightEl.textContent = Math.round((level - 1) * CONFIG.metersPerFloor);
+  carEl.setAttribute('transform', `translate(0 ${yOf(level).toFixed(1)})`);
+
+  lcd.dataset.dir = stopped ? 'none' : dir > 0 ? 'up' : dir < 0 ? 'down' : 'none';
+  lcd.dataset.moving = String(state === 'moving' && !stopped);
+  lcd.dataset.door = state === 'opening' || state === 'open' || state === 'closing' ? state : 'closed';
+  lcd.dataset.stopped = String(stopped);
+  let m;
+  if (stopped) m = 'EMERGENCY STOP';
+  else if (state === 'moving') m = dir > 0 ? 'GOING UP' : 'GOING DOWN';
+  else if (state === 'opening') m = 'DOORS OPENING';
+  else if (state === 'open') m = 'DOORS OPEN';
+  else if (state === 'closing') m = 'DOORS CLOSING';
+  else m = 'WELCOME';
+  if (msgEl.textContent !== m) msgEl.textContent = m;
+
+  const flashIdx = performance.now() - passedAt < 300 ? passedIdx : null;
+  const cur = atIndex !== null ? atIndex : flashIdx;
+  buttons.forEach((b, i) => {
+    b.classList.toggle('current', i === cur);
+    b.classList.toggle('selected', req.has(i));
+  });
+  $('btnStop').classList.toggle('stopped', stopped);
+
+  const key = [...req].sort().join(',');
+  if (key !== lastReqKey) {          // white ticks on the tower for selected floors
+    lastReqKey = key;
+    marksEl.innerHTML = [...req].map(i => { const y = yOf(LV[i]).toFixed(1); return `<path class="req-mark" d="M140 ${y} l10 -5 v10 z"/>`; }).join('');
+  }
+}
+
+/* ---------------- Tower drawing ---------------- */
+(function drawTower() {
+  // tapered supertall with three setbacks; points listed up the left side, mirrored on the right
+  const L = [[36, 955], [39, 650], [45, 650], [48, 420], [54, 420], [57, 235], [63, 235], [67, 150]];
+  const pts = L.concat(L.slice().reverse().map(([x, y]) => [160 - x, y]));
+  const d = 'M' + pts.map(p => p.join(' ')).join(' L') + ' Z';
+  $('towerPath').setAttribute('d', d);
+  // setback bands
+  $('bands').innerHTML = [650, 420, 235].map(y => `<rect x="30" y="${y - 3}" width="100" height="4" fill="#f4fbff" opacity=".85"/>`).join('')
+    + '<rect x="64" y="150" width="32" height="10" fill="#f4fbff" opacity=".9"/>';
+})();
+
+/* ---------------- Build the panel ---------------- */
+function makeBtn(i, isLobby) {
+  const b = document.createElement('button');
+  b.className = 'key' + (isLobby ? ' lobby' : '') + (F[i].length >= 4 ? ' long' : '');
+  b.setAttribute('aria-label', sayFloor(F[i]));
+  b.innerHTML = isLobby ? `<span>${F[i]}</span><span class="word">LOBBY</span>` : F[i];
+  bindPress(b, () => pressFloor(i));
+  buttons[i] = b;
+  return b;
+}
+function bindPress(el, fn) {
+  el.addEventListener('pointerdown', e => {
+    e.preventDefault();
+    unlock();
+    sfx.click();
+    el.classList.add('pressed');
+    fn();
+  });
+  const up = () => el.classList.remove('pressed');
+  el.addEventListener('pointerup', up); el.addEventListener('pointerleave', up); el.addEventListener('pointercancel', up);
+}
+
+const grid = $('grid');
+grid.style.setProperty('--cols', CONFIG.columns);
+const others = F.map((_, i) => i).filter(i => i !== lobbyIndex);
+const rows = Math.ceil(others.length / CONFIG.columns);
+for (let r = rows - 1; r >= 0; r--) {          // top row = highest floors
+  for (let c = 0; c < CONFIG.columns; c++) {
+    const slot = document.createElement('div');
+    slot.className = 'slot';
+    const idx = others[r * CONFIG.columns + c];
+    if (idx !== undefined) slot.appendChild(makeBtn(idx, false));
+    grid.appendChild(slot);
+  }
+}
+$('lobbyRow').appendChild(makeBtn(lobbyIndex, true));
+
+bindPress($('btnOpen'), doorOpenBtn);
+bindPress($('btnClose'), doorCloseBtn);
+bindPress($('btnAlarm'), alarmBtn);
+bindPress($('btnPhone'), phoneBtn);
+bindPress($('btnStop'), stopBtn);
+
+/* Size buttons to fit the screen without scrolling */
+function layout() {
+  const root = document.documentElement.style;
+  // mechanical buttons: sized from screen width/height
+  const plateW = document.querySelector('.plate').clientWidth;
+  root.setProperty('--btn', Math.floor(Math.min(plateW / 5 * 0.62, innerHeight * 0.09)) + 'px');
+  // touch keys: fit grid rows + lobby inside the screen
+  const keys = $('keys'), cs = getComputedStyle(keys);
+  const W = keys.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+  const H = keys.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+  const byW = (W / CONFIG.columns) * 0.86;
+  const byH = H / (rows * 1.22 + 0.95);
+  root.setProperty('--key', Math.max(44, Math.floor(Math.min(byW, byH))) + 'px');
+}
+window.addEventListener('resize', layout);
+window.addEventListener('orientationchange', () => setTimeout(layout, 300));
+layout();
+
+/* iOS needs a user tap before audio + speech can play */
+let unlocked = false;
+function unlock() {
+  if (unlocked) return;
+  unlocked = true;
+  audio();
+  if (hasSpeech) { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); }
+}
+
+/* Grown-up mute: press and hold the screen for 2 seconds */
+let holdTimer = null;
+$('disp').addEventListener('pointerdown', () => {
+  holdTimer = setTimeout(() => {
+    muted = !muted;
+    document.body.classList.toggle('muted', muted);
+    if (master) master.gain.value = muted ? 0 : 0.9;
+    if (muted && hasSpeech) speechSynthesis.cancel();
+  }, 2000);
+});
+['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => $('disp').addEventListener(ev, () => clearTimeout(holdTimer)));
+
+/* Block pinch / double-tap zoom and the long-press menu */
+document.addEventListener('gesturestart', e => e.preventDefault());
+document.addEventListener('dblclick', e => e.preventDefault());
+document.addEventListener('contextmenu', e => e.preventDefault());
+
+/* Clock */
+function tickClock() {
+  const d = new Date();
+  $('clock').textContent = d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+}
+tickClock(); setInterval(tickClock, 10000);
+
+render();
+
+
+</script>
+</body>
+</html>
