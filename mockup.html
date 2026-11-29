@@ -80,7 +80,7 @@
   }
   .lcd {
     position: relative; height: 100%; border-radius: 10px; overflow: hidden;
-    display: flex; flex-direction: row;
+    display: flex; flex-direction: column;
     background: radial-gradient(ellipse at 70% -10%, #17304f 0%, #0a1322 45%, #04070c 100%);
     color: #eef5ff;
   }
@@ -102,15 +102,14 @@
   .cloud.c3 { width: 54%; height: 6%; top: 74%; left: 20%; animation-duration: 95s; animation-delay: -50s; opacity: .7; }
   @keyframes drift { from { transform: translateX(-60%); } to { transform: translateX(160%); } }
 
+  .body { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: row; }
   .topbar {
-    position: relative; display: flex; justify-content: space-between; align-items: center;
-    padding: 1.2vh 3.2vw 1vh; border-bottom: 1px solid rgba(255,255,255,.18);
-    font-size: min(1.45vh, 2.2vw); letter-spacing: .12em; font-weight: 600; color: #dcebff;
-    background: rgba(4,14,36,.35);
+    position: relative; flex: 0 0 auto; display: flex; justify-content: center; align-items: center;
+    padding: 1.2vh 3vw; border-bottom: 1px solid rgba(160,190,230,.22);
+    font-size: min(1.6vh, 2.4vw); letter-spacing: .16em; font-weight: 600; color: #dcebff;
+    background: rgba(4,14,36,.6); font-variant-numeric: tabular-nums; white-space: pre;
   }
-  .topbar .msg { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .topbar .right { display: flex; gap: 1.4vw; font-variant-numeric: tabular-nums; }
-  .mute-icon { display: none; color: #ff9b8f; }
+  .mute-icon { display: none; position: absolute; right: 3vw; color: #ff9b8f; }
   body.muted .mute-icon { display: inline; }
 
   .headline { position: relative; display: flex; align-items: center; gap: 2vw; padding: 1.6vh 3.2vw .6vh; }
@@ -148,7 +147,6 @@
   .req-mark { fill: #fff; filter: drop-shadow(0 0 3px #fff); }
 
   .lcd[data-stopped="true"] .disp::before { content: ""; position: absolute; inset: 0; background: rgba(200,20,20,.35); z-index: 2; pointer-events: none; animation: blink 1s steps(1) infinite; }
-  .lcd[data-stopped="true"] .topbar { color: #ffd0cb; }
 
   /* ---------- Touch keys (on the screen) ---------- */
   .keys { flex: 1 1 auto; min-height: 0; min-width: 0; display: flex; flex-direction: column; gap: 1.8vh; padding: 2.6vh 2.2vw 2.6vh; }
@@ -246,9 +244,10 @@
 
     <div class="lcd-bezel">
       <div class="lcd" id="lcd" data-dir="none" data-door="closed" data-moving="false" data-stopped="false">
+        <div class="topbar" id="topbar"><span id="clock"></span><span class="mute-icon">MUTED</span></div>
+        <div class="body">
         <section class="disp" id="disp">
           <div class="cloud c1"></div><div class="cloud c2"></div><div class="cloud c3"></div>
-          <div class="topbar"><span class="msg" id="msg">WELCOME</span><span class="right"><span class="mute-icon">MUTED</span><span id="clock"></span></span></div>
           <div class="headline">
             <div class="arrow"><svg viewBox="0 0 100 100"><g class="chev"><path d="M50 10 L88 48 H66 L50 32 L34 48 H12 Z"/><path d="M50 48 L88 86 H66 L50 70 L34 86 H12 Z"/></g></svg></div>
             <div class="floor" id="floor">L</div>
@@ -301,6 +300,7 @@
         <div class="keys" id="keys">
           <div class="grid" id="grid"></div>
           <div class="lobby-row" id="lobbyRow"></div>
+        </div>
         </div>
       </div>
     </div>
@@ -472,7 +472,7 @@ let atIndex = lobbyIndex, passedIdx = null, passedAt = 0, raf = null, lastT = 0;
 const req = new Set();
 const buttons = [];
 const $ = id => document.getElementById(id);
-const lcd = $('lcd'), floorEl = $('floor'), msgEl = $('msg');
+const lcd = $('lcd'), floorEl = $('floor');
 document.documentElement.style.setProperty('--door-ms', CONFIG.doorMs + 'ms');
 
 function later(fn, ms) { clearTimeout(timer); timer = setTimeout(fn, ms); }
@@ -602,14 +602,6 @@ function render() {
   lcd.dataset.moving = String(state === 'moving' && !stopped);
   lcd.dataset.door = state === 'opening' || state === 'open' || state === 'closing' ? state : 'closed';
   lcd.dataset.stopped = String(stopped);
-  let m;
-  if (stopped) m = 'EMERGENCY STOP';
-  else if (state === 'moving') m = dir > 0 ? 'GOING UP' : 'GOING DOWN';
-  else if (state === 'opening') m = 'DOORS OPENING';
-  else if (state === 'open') m = 'DOORS OPEN';
-  else if (state === 'closing') m = 'DOORS CLOSING';
-  else m = 'WELCOME';
-  if (msgEl.textContent !== m) msgEl.textContent = m;
 
   const flashIdx = performance.now() - passedAt < 300 ? passedIdx : null;
   const cur = atIndex !== null ? atIndex : flashIdx;
@@ -710,7 +702,7 @@ function unlock() {
 
 /* Grown-up mute: press and hold the screen for 2 seconds */
 let holdTimer = null;
-$('disp').addEventListener('pointerdown', () => {
+$('topbar').addEventListener('pointerdown', () => {
   holdTimer = setTimeout(() => {
     muted = !muted;
     document.body.classList.toggle('muted', muted);
@@ -718,7 +710,7 @@ $('disp').addEventListener('pointerdown', () => {
     if (muted && hasSpeech) speechSynthesis.cancel();
   }, 2000);
 });
-['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => $('disp').addEventListener(ev, () => clearTimeout(holdTimer)));
+['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => $('topbar').addEventListener(ev, () => clearTimeout(holdTimer)));
 
 /* Block pinch / double-tap zoom and the long-press menu */
 document.addEventListener('gesturestart', e => e.preventDefault());
@@ -728,7 +720,7 @@ document.addEventListener('contextmenu', e => e.preventDefault());
 /* Clock */
 function tickClock() {
   const d = new Date();
-  $('clock').textContent = d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+  $('clock').textContent = (d.toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' }) + '   ·   ' + d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })).toUpperCase();
 }
 tickClock(); setInterval(tickClock, 10000);
 
